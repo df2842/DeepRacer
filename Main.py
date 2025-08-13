@@ -1,13 +1,13 @@
-from DriveController import Direction, DriveController
+from DriveController import DriveController
 from time import sleep
 
 if __name__ == "__main__":
     dc = DriveController(26, 14)
     
     try:
-        dc.drive(3, Direction.RIGHT)
+        dc.drive(50, 30)
         sleep(1)
-        dc.drive(3, Direction.LEFT)
+        dc.drive(20, -30)
         sleep(1)
         
     finally:

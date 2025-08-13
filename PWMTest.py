@@ -1,15 +1,14 @@
 from gpiozero import PWMOutputDevice
 from time import sleep
 
-MOTOR_PIN = 26
-PWM_FREQ = 50
-CYCLE_TIME_US = 20000 
+MOTOR_PIN = 13
+PWM_FREQ = 150
+CYCLE_TIME_US = 1000000 / PWM_FREQ
 
 esc = PWMOutputDevice(MOTOR_PIN, frequency=PWM_FREQ)
 
 if __name__ == "__main__":
     esc.value = 1500 / CYCLE_TIME_US
-    sleep(2)
     
     try:
         while True:

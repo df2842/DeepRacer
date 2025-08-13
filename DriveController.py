@@ -1,56 +1,33 @@
-from enum import Enum
-from gpiozero import Servo
-from time import sleep
-import threading
-
-class Direction(Enum):
-    STRAIGHT = 0
-    LEFT = 0.3
-    RIGHT = -0.3
+from gpiozero import PWMOutputDevice
 
 class DriveController:  
     def __init__(self, driveMotorGPIO, steeringServoGPIO):
         assert isinstance(driveMotorGPIO, int)
         assert isinstance(steeringServoGPIO, int)
 
-        self.driveMotor = Servo(driveMotorGPIO)
-        self.steeringServo = Servo(steeringServoGPIO)
+        self.driveMotor = PWMOutputDevice(driveMotorGPIO, frequency=150)
+        self.steeringServo = PWMOutputDevice(steeringServoGPIO, frequency=150)
         
-        self.power = 0
-        self.driving = True
-        
-        self.motorThread = threading.Thread(target=self.motorLoop)
-        self.motorThread.daemon = True
-        self.motorThread.start()
-        
-        self.drive(0, Direction.STRAIGHT)
-
-    def motorLoop(self):
-        while self.driving:
-            if (self.power > 0):
-                self.driveMotor.value = -0.3
-            elif (self.power < 0):
-                self.driveMotor.value = 0.3
-            else:
-                self.driveMotor.value = 0
-                
-            sleep(0.001 * abs(self.power))
-            
-            self.driveMotor.value = 0
-            sleep(0.001)
+        self.drive(0, 0)
 
     def drive(self, power, direction):
         assert isinstance(power, int)
-        assert isinstance(direction, Direction)
+        assert isinstance(direction, int)
         
-        self.power = power
-        self.steeringServo.value = direction.value
+        driveValue = 0.225 + (power * 0.001)
+        if driveValue < 0: driveValue = 0
+        if driveValue > 1: driveValue = 1
+
+        steeringValue = 0.225 + (direction * 0.001)
+        if steeringValue < 0: steeringValue = 0
+        if steeringValue > 1: steeringValue = 1
+
+        self.driveMotor.value = driveValue
+        self.steeringServo.value = steeringValue
     
     def park(self):
-        self.drive(0, Direction.STRAIGHT)
-        
-        self.driving = False
-        self.motorThread.join()
-        
-        self.driveMotor.detach()
-        self.steeringServo.detach()
+        self.driveMotor.off()
+        self.steeringServo.off()
+
+        self.driveMotor.close()
+        self.steeringServo.close()
